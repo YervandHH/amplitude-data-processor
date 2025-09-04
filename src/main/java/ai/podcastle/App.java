@@ -16,7 +16,7 @@ public class App {
         AmplitudeExportService exportService = new AmplitudeExportService();
         AmplitudeExtractorService extractorService = new AmplitudeExtractorService();
 
-        exportService.exportData("20250902T00", "20250903T12");
+        exportService.exportData("20250902T01", "20250903T00");
 
         try {
             extractorService.extract(unzippedDirectory, usersDirectory);
