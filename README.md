@@ -186,8 +186,8 @@ public static void main(String[] args) {
     exportService.exportData("20250825T00", "20250827T00");
 
     // Process extracted files
-    extractorService.extract(Paths.get("src/main/export/unzipped"),
-                             Paths.get("src/main/export/users"));
+    extractorService.extract(Paths.get("dataOutput/unzipped"),
+                             Paths.get("dataOutput/users"));
 }
 ```
 

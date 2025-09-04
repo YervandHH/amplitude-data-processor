@@ -4,7 +4,7 @@ target/
 !**/src/test/**/target/
 
 ### Custom ignored folder ###
-src/main/export/
+dataOutput/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

@@ -10,8 +10,8 @@ import java.nio.file.Paths;
 public class App {
 
     public static void main(String[] args) {
-        Path unzippedDirectory = Paths.get("src/main/export/unzipped");
-        Path usersDirectory = Paths.get("src/main/export/users");
+        Path unzippedDirectory = Paths.get("dataOutput/unzipped");
+        Path usersDirectory = Paths.get("dataOutput/users");
 
         AmplitudeExportService exportService = new AmplitudeExportService();
         AmplitudeExtractorService extractorService = new AmplitudeExtractorService();

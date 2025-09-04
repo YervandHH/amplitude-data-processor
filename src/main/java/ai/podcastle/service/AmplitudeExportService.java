@@ -15,8 +15,8 @@ public class AmplitudeExportService {
     private final FileSaver fileSaver;
     private final ZipExtractor zipExtractor;
 
-    private static final Path EXPORT_ZIP_PATH = Paths.get("src/main/export/amplitude-export.zip");
-    private static final Path UNZIP_DIR_PATH = Paths.get("src/main/export/unzipped");
+    private static final Path EXPORT_ZIP_PATH = Paths.get("dataOutput/amplitude-export.zip");
+    private static final Path UNZIP_DIR_PATH = Paths.get("dataOutput/unzipped");
     private static final String apiKey = getApiKey();
 
     public AmplitudeExportService() {
