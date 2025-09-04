@@ -11,7 +11,7 @@ public class CryptoUtil {
     private static String getSecret() {
         String secret = System.getenv("SECRET_KEY");
         if (secret == null) {
-            throw new IllegalStateException("SECRET_KEY is not set in run configuration!");
+            throw new IllegalStateException("SECRET_KEY is not is not set");
         }
         return secret;
     }
