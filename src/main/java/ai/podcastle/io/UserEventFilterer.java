@@ -17,13 +17,13 @@ public class UserEventFilterer {
         this.mapper = mapper;
     }
 
-    public void filterUserEvents(Path usersFolder) throws IOException {
-        Path subscriptionCancelFolder = usersFolder.resolve("dataOutput/users/subscriptionCancelUsers");
-        Path trialCancelFolder = usersFolder.resolve("dataOutput/users/trialCancelUsers");
+    public void filterUserEvents(Path outputDirectory) throws IOException {
+        Path subscriptionCancelFolder = outputDirectory.resolve("subscriptionCancelUserEvents");
+        Path trialCancelFolder = outputDirectory.resolve("trialCancelUserEvents");
         Files.createDirectories(subscriptionCancelFolder);
         Files.createDirectories(trialCancelFolder);
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(usersFolder, "*.json")) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(outputDirectory, "*.json")) {
             for (Path file : stream) {
 
                 Map<String, Object> userWrapper = mapper.readValue(file.toFile(), new TypeReference<Map<String, Object>>() {
