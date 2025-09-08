@@ -12,6 +12,7 @@ public class App {
     public static void main(String[] args) {
         Path unzippedDirectory = Paths.get("dataOutput/unzipped");
         Path usersDirectory = Paths.get("dataOutput/users");
+        Path userPropertiesDirectory = Paths.get("dataOutput/userProperties");
 
         AmplitudeExportService exportService = new AmplitudeExportService();
         AmplitudeExtractorService extractorService = new AmplitudeExtractorService();
@@ -19,7 +20,8 @@ public class App {
         exportService.exportData("20250902T01", "20250903T00");
 
         try {
-            extractorService.extract(unzippedDirectory, usersDirectory);
+            extractorService.extractCancelUserProperties(unzippedDirectory, userPropertiesDirectory);
+            extractorService.extractCancelUserEvents(unzippedDirectory, usersDirectory);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

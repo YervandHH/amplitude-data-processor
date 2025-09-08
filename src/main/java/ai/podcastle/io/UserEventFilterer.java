@@ -1,6 +1,5 @@
 package ai.podcastle.io;
 
-import ai.podcastle.model.UserEvent;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -9,6 +8,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 public class UserEventFilterer {
     private final ObjectMapper mapper;
@@ -17,19 +17,26 @@ public class UserEventFilterer {
         this.mapper = mapper;
     }
 
-    public void filterUsers(Path usersFolder) throws IOException {
+    public void filterUserEvents(Path usersFolder) throws IOException {
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(usersFolder, "*.json")) {
             for (Path file : stream) {
-                List<UserEvent> events = mapper.readValue(file.toFile(), new TypeReference<List<UserEvent>>() {
+
+                Map<String, Object> userWrapper = mapper.readValue(file.toFile(), new TypeReference<Map<String, Object>>() {
                 });
+
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> events = (List<Map<String, Object>>) userWrapper.get("events");
+
                 boolean hasCancel = events.stream()
-                        .anyMatch(e ->
-                                "subscription_cancel".equalsIgnoreCase(e.getEventType()) || "trial_cancel".equalsIgnoreCase(e.getEventType()));
+                        .anyMatch(e -> {
+                            String eventType = (String) e.get("event_type");
+                            return "subscription_cancel".equalsIgnoreCase(eventType) ||
+                                    "trial_cancel".equalsIgnoreCase(eventType);
+                        });
 
                 if (!hasCancel) {
-                    Path target = usersFolder.resolve(file.getFileName());
-                    Files.delete(target);
+                    Files.delete(file);
                 }
             }
         }
