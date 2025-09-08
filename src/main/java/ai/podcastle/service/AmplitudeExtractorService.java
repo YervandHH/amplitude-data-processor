@@ -26,7 +26,7 @@ public class AmplitudeExtractorService {
         this.filterer = new UserEventFilterer(mapper);
     }
 
-    public void extract(Path inputDirectory, Path outputDirectory) throws IOException {
+    public void extractCancelUserEvents(Path inputDirectory, Path outputDirectory) throws IOException {
         List<Path> gzFiles;
         try (Stream<Path> paths = Files.walk(inputDirectory)) {
             gzFiles = paths.filter(p -> p.toString().endsWith(".json.gz"))
@@ -35,7 +35,17 @@ public class AmplitudeExtractorService {
 
         Map<String, List<UserEvent>> userEvents = reader.readEvents(gzFiles);
 
-        writer.writeEvents(outputDirectory, userEvents);
-        filterer.filterUsers(outputDirectory);
+        writer.writeEventsPerUser(outputDirectory, userEvents);
+        filterer.filterUserEvents(outputDirectory);
+    }
+
+    public void extractCancelUserProperties(Path inputDirectory, Path outputDirectory) throws IOException {
+        List<Path> gzFiles;
+        try (Stream<Path> paths = Files.walk(inputDirectory)) {
+            gzFiles = paths.filter(p -> p.toString().endsWith(".json.gz"))
+                    .collect(Collectors.toList());
+        }
+        List<UserEvent> cancelEvents = reader.readCancelUserProperties(gzFiles);
+        writer.writeCancelUsers(outputDirectory, cancelEvents);
     }
 }
