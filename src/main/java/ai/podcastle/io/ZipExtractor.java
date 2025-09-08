@@ -1,6 +1,5 @@
 package ai.podcastle.io;
 
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -11,41 +10,24 @@ import java.util.zip.ZipFile;
 
 public class ZipExtractor {
 
-    private static final int BUFFER_SIZE = 8192;
-
     public void unzip(Path zipFile, Path targetDir) {
-        try {
+        try (ZipFile zf = new ZipFile(zipFile.toFile())) {
             Files.createDirectories(targetDir);
-        } catch (IOException e) {
-            throw new ZipExtractionException("Failed to create target directory: " + targetDir, e);
-        }
-
-        try (ZipFile zip = new ZipFile(zipFile.toFile())) {
-            Enumeration<? extends ZipEntry> entries = zip.entries();
+            Enumeration<? extends ZipEntry> entries = zf.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
-                Path entryPath = targetDir.resolve(entry.getName());
-
+                Path outPath = targetDir.resolve(entry.getName()).normalize();
                 if (entry.isDirectory()) {
-                    Files.createDirectories(entryPath);
-                } else {
-                    Files.createDirectories(entryPath.getParent());
-                    try (InputStream is = zip.getInputStream(entry);
-                         FileOutputStream fos = new FileOutputStream(entryPath.toFile())) {
-                        stream(is, fos);
-                    }
+                    Files.createDirectories(outPath);
+                    continue;
+                }
+                Files.createDirectories(outPath.getParent());
+                try (InputStream in = zf.getInputStream(entry)) {
+                    Files.copy(in, outPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
             }
         } catch (IOException e) {
-            throw new ZipExtractionException("Unable to unzip the file " + zipFile + " ", e);
-        }
-    }
-
-    private void stream(InputStream input, FileOutputStream output) throws IOException {
-        byte[] buffer = new byte[BUFFER_SIZE];
-        int bytesRead;
-        while ((bytesRead = input.read(buffer)) != -1) {
-            output.write(buffer, 0, bytesRead);
+            throw new ZipExtractionException("Failed to extract zip", e);
         }
     }
 
