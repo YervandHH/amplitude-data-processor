@@ -18,6 +18,10 @@ public class UserEventFilterer {
     }
 
     public void filterUserEvents(Path usersFolder) throws IOException {
+        Path subscriptionCancelFolder = usersFolder.resolve("dataOutput/users/subscriptionCancelUsers");
+        Path trialCancelFolder = usersFolder.resolve("dataOutput/users/trialCancelUsers");
+        Files.createDirectories(subscriptionCancelFolder);
+        Files.createDirectories(trialCancelFolder);
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(usersFolder, "*.json")) {
             for (Path file : stream) {
@@ -28,14 +32,25 @@ public class UserEventFilterer {
                 @SuppressWarnings("unchecked")
                 List<Map<String, Object>> events = (List<Map<String, Object>>) userWrapper.get("events");
 
-                boolean hasCancel = events.stream()
+                boolean isSubscriptionCancel = events.stream()
                         .anyMatch(e -> {
                             String eventType = (String) e.get("event_type");
-                            return "subscription_cancel".equalsIgnoreCase(eventType) ||
-                                    "trial_cancel".equalsIgnoreCase(eventType);
+                            return "subscription_cancel".equalsIgnoreCase(eventType);
                         });
 
-                if (!hasCancel) {
+                boolean isTrialCancel = events.stream()
+                        .anyMatch(e -> {
+                            String eventType = (String) e.get("event_type");
+                            return "trial_cancel".equalsIgnoreCase(eventType);
+                        });
+
+                if (isSubscriptionCancel) {
+                    Path target = subscriptionCancelFolder.resolve(file.getFileName());
+                    Files.move(file, target);
+                } else if (isTrialCancel) {
+                    Path target = trialCancelFolder.resolve(file.getFileName());
+                    Files.move(file, target);
+                } else {
                     Files.delete(file);
                 }
             }
