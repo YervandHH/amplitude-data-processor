@@ -39,13 +39,14 @@ public class AmplitudeExtractorService {
         filterer.filterUserEvents(outputDirectory);
     }
 
-    public void extractCancelUserProperties(Path inputDirectory, Path outputDirectory) throws IOException {
-        List<Path> gzFiles;
-        try (Stream<Path> paths = Files.walk(inputDirectory)) {
-            gzFiles = paths.filter(p -> p.toString().endsWith(".json.gz"))
-                    .collect(Collectors.toList());
-        }
-        List<UserEvent> cancelEvents = reader.readCancelUserProperties(gzFiles);
-        writer.writeCancelUsers(outputDirectory, cancelEvents);
+    public void extractCancelUserProperties(Path outputDirectory, Path outputFile) throws IOException {
+//        List<Path> gzFiles;
+//        try (Stream<Path> paths = Files.walk(inputDirectory)) {
+//            gzFiles = paths.filter(p -> p.toString().endsWith(".json.gz"))
+//                    .collect(Collectors.toList());
+//        }
+//        List<UserEvent> cancelEvents = reader.readCancelUserProperties(gzFiles);
+//        writer.writeCancelUsers(outputDirectory, cancelEvents);
+        writer.extractUserIdAndEmails(outputDirectory, outputFile);
     }
 }

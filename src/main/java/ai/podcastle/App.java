@@ -11,17 +11,21 @@ public class App {
 
     public static void main(String[] args) {
         Path unzippedDirectory = Paths.get("dataOutput/unzipped");
-        Path usersDirectory = Paths.get("dataOutput/users");
-        Path userPropertiesDirectory = Paths.get("dataOutput/userProperties");
+        Path outputDirectory = Paths.get("dataOutput/users");
+        Path subscriptionCancelUsersFiles = Paths.get("dataOutput/users/subscriptionCancelUserEvents");
+        Path trialCancelUsersFiles = Paths.get("dataOutput/users/trialCancelUserEvents");
+        Path subscriptionCancelUsersFile = Paths.get("dataOutput/users/subscriptionCancelUserEvents/subscription_cancel_users.json");
+        Path trialCancelUsersFile = Paths.get("dataOutput/users/trialCancelUserEvents/trial_cancel_users.json");
 
         AmplitudeExportService exportService = new AmplitudeExportService();
         AmplitudeExtractorService extractorService = new AmplitudeExtractorService();
 
-        exportService.exportData("20250902T01", "20250903T00");
+        exportService.exportData("20250902T01", "20250902T10");
 
         try {
-            extractorService.extractCancelUserProperties(unzippedDirectory, userPropertiesDirectory);
-            extractorService.extractCancelUserEvents(unzippedDirectory, usersDirectory);
+            extractorService.extractCancelUserEvents(unzippedDirectory, outputDirectory);
+            extractorService.extractCancelUserProperties(subscriptionCancelUsersFiles, subscriptionCancelUsersFile);
+            extractorService.extractCancelUserProperties(trialCancelUsersFiles, trialCancelUsersFile);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

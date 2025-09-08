@@ -17,9 +17,13 @@ public class UserEventFilterer {
         this.mapper = mapper;
     }
 
-    public void filterUserEvents(Path usersFolder) throws IOException {
+    public void filterUserEvents(Path outputDirectory) throws IOException {
+        Path subscriptionCancelFolder = outputDirectory.resolve("subscriptionCancelUserEvents");
+        Path trialCancelFolder = outputDirectory.resolve("trialCancelUserEvents");
+        Files.createDirectories(subscriptionCancelFolder);
+        Files.createDirectories(trialCancelFolder);
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(usersFolder, "*.json")) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(outputDirectory, "*.json")) {
             for (Path file : stream) {
 
                 Map<String, Object> userWrapper = mapper.readValue(file.toFile(), new TypeReference<Map<String, Object>>() {
@@ -28,14 +32,25 @@ public class UserEventFilterer {
                 @SuppressWarnings("unchecked")
                 List<Map<String, Object>> events = (List<Map<String, Object>>) userWrapper.get("events");
 
-                boolean hasCancel = events.stream()
+                boolean isSubscriptionCancel = events.stream()
                         .anyMatch(e -> {
                             String eventType = (String) e.get("event_type");
-                            return "subscription_cancel".equalsIgnoreCase(eventType) ||
-                                    "trial_cancel".equalsIgnoreCase(eventType);
+                            return "subscription_cancel".equalsIgnoreCase(eventType);
                         });
 
-                if (!hasCancel) {
+                boolean isTrialCancel = events.stream()
+                        .anyMatch(e -> {
+                            String eventType = (String) e.get("event_type");
+                            return "trial_cancel".equalsIgnoreCase(eventType);
+                        });
+
+                if (isSubscriptionCancel) {
+                    Path target = subscriptionCancelFolder.resolve(file.getFileName());
+                    Files.move(file, target);
+                } else if (isTrialCancel) {
+                    Path target = trialCancelFolder.resolve(file.getFileName());
+                    Files.move(file, target);
+                } else {
                     Files.delete(file);
                 }
             }

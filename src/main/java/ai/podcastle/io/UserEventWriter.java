@@ -1,9 +1,11 @@
 package ai.podcastle.io;
 
 import ai.podcastle.model.UserEvent;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -17,9 +19,9 @@ public class UserEventWriter {
         this.mapper = mapper;
     }
 
-    public void writeEventsPerUser(Path outputDir, Map<String, List<UserEvent>> userEvents) {
+    public void writeEventsPerUser(Path outputDirectory, Map<String, List<UserEvent>> userEvents) {
         try {
-            Files.createDirectories(outputDir);
+            Files.createDirectories(outputDirectory);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -47,7 +49,7 @@ public class UserEventWriter {
 
             userJson.put("events", eventsList);
 
-            Path userFile = outputDir.resolve(entry.getKey() + ".json");
+            Path userFile = outputDirectory.resolve(entry.getKey() + ".json");
             try {
                 mapper.writerWithDefaultPrettyPrinter().writeValue(userFile.toFile(), userJson);
             } catch (IOException e) {
@@ -56,27 +58,25 @@ public class UserEventWriter {
         }
     }
 
-    public void writeCancelUsers(Path outputDir, List<UserEvent> events) throws IOException {
-        Set<Map<String, String>> trialCancel = new HashSet<>();
-        Set<Map<String, String>> subscriptionCancel = new HashSet<>();
+    public void extractUserIdAndEmails(Path inputDirectory, Path outputFile) throws IOException {
+        List<Map<String, String>> results = new ArrayList<>();
 
-        for (UserEvent event : events) {
-            Map<String, String> userData = new HashMap<>();
-            userData.put("userId", event.getUserId());
-            userData.put("email", event.getUserEmail());
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(inputDirectory, "*.json")) {
+            for (Path file : stream) {
+                JsonNode rootNode = mapper.readTree(file.toFile());
 
-            if ("trial_cancel".equalsIgnoreCase(event.getEventType())) {
-                trialCancel.add(userData);
-            } else if ("subscription_cancel".equalsIgnoreCase(event.getEventType())) {
-                subscriptionCancel.add(userData);
+                String userId = rootNode.path("user_id").asText("");
+                String userEmail = rootNode.path("user_mail").asText("");
+                if (!userId.isEmpty() || !userEmail.isEmpty()) {
+                    Map<String, String> userData = new HashMap<>();
+                    userData.put("user_id", userId);
+                    userData.put("user_mail", userEmail);
+                    results.add(userData);
+                }
             }
         }
-        Files.createDirectories(outputDir);
 
         mapper.writerWithDefaultPrettyPrinter()
-                .writeValue(outputDir.resolve("trial_cancel_users.json").toFile(), trialCancel);
-
-        mapper.writerWithDefaultPrettyPrinter()
-                .writeValue(outputDir.resolve("subscription_cancel_users.json").toFile(), subscriptionCancel);
+                .writeValue(outputFile.toFile(), results);
     }
 }
