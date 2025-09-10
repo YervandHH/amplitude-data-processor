@@ -25,7 +25,7 @@ public class UserEventFilterer {
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(outputDirectory, "*.json")) {
             for (Path file : stream) {
 
-                Map<String, Object> userWrapper = mapper.readValue(file.toFile(), new TypeReference<Map<String, Object>>() {
+                Map<String, Object> userWrapper = mapper.readValue(file.toFile(), new TypeReference<>() {
                 });
 
                 @SuppressWarnings("unchecked")

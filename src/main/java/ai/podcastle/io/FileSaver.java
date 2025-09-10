@@ -11,7 +11,7 @@ public class FileSaver {
         try (InputStream in = input) {
             Files.copy(in, outputFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            throw new RuntimeException("Unable to save the file: " + outputFile, e);
+            throw new RuntimeException("Can't save the file - " + outputFile, e);
         }
     }
 }
