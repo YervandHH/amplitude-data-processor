@@ -5,19 +5,15 @@ import ai.podcastle.io.FileSaver;
 import ai.podcastle.io.ZipExtractor;
 import io.restassured.response.Response;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
-
 import static ai.podcastle.configuration.Configuration.getApiKey;
+import static ai.podcastle.configuration.PathConstants.EXPORT_ZIP_PATH;
+import static ai.podcastle.configuration.PathConstants.UNZIPPED_DIRECTORY;
 
 public class AmplitudeExportService {
+    private static final String apiKey = getApiKey();
     private final AmplitudeAPIClient apiClient;
     private final FileSaver fileSaver;
     private final ZipExtractor zipExtractor;
-
-    private static final Path EXPORT_ZIP_PATH = Paths.get("dataOutput/amplitude-export.zip");
-    private static final Path UNZIP_DIR_PATH = Paths.get("dataOutput/unzipped");
-    private static final String apiKey = getApiKey();
 
     public AmplitudeExportService() {
         this.apiClient = new AmplitudeAPIClient(apiKey);
@@ -28,6 +24,6 @@ public class AmplitudeExportService {
     public void exportData(String startDate, String endDate) {
         Response response = apiClient.fetchExport(startDate, endDate);
         fileSaver.save(response.asInputStream(), EXPORT_ZIP_PATH);
-        zipExtractor.unzip(EXPORT_ZIP_PATH, UNZIP_DIR_PATH);
+        zipExtractor.unzip(EXPORT_ZIP_PATH, UNZIPPED_DIRECTORY);
     }
 }

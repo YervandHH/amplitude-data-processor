@@ -16,15 +16,15 @@ public abstract class BaseAPIHelper {
         this.authorizationHeaderValue = authorizationHeaderValue;
     }
 
+    protected static void assertResponseStatus(Response response, int expectedStatus) {
+        response.then().assertThat().statusCode(is(expectedStatus));
+    }
+
     protected RequestSpecification getRequestSpecification() {
         return new RequestSpecBuilder()
                 .setBaseUri(serviceApiUrl)
                 .addHeader("Authorization", authorizationHeaderValue)
                 .build();
-    }
-
-    protected static void assertResponseStatus(Response response, int expectedStatus) {
-        response.then().assertThat().statusCode(is(expectedStatus));
     }
 }
 

@@ -20,11 +20,6 @@ public class UserEventWriter {
     }
 
     public void writeEventsPerUser(Path outputDirectory, Map<String, List<UserEvent>> userEvents) {
-        try {
-            Files.createDirectories(outputDirectory);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
 
         for (Map.Entry<String, List<UserEvent>> entry : userEvents.entrySet()) {
             List<UserEvent> events = entry.getValue();
@@ -58,10 +53,10 @@ public class UserEventWriter {
         }
     }
 
-    public void extractUserIdAndEmails(Path inputDirectory, Path outputFile) throws IOException {
+    public void extractUserIdAndEmails(Path outputDirectory, Path outputFile) throws IOException {
         List<Map<String, String>> results = new ArrayList<>();
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(inputDirectory, "*.json")) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(outputDirectory, "*.json")) {
             for (Path file : stream) {
                 JsonNode rootNode = mapper.readTree(file.toFile());
 

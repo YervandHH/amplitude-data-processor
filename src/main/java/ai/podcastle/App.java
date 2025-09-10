@@ -4,30 +4,26 @@ import ai.podcastle.service.AmplitudeExportService;
 import ai.podcastle.service.AmplitudeExtractorService;
 
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+
+import static ai.podcastle.configuration.DirectoryManager.createDirectories;
+import static ai.podcastle.configuration.DirectoryManager.deleteDirectories;
+import static ai.podcastle.configuration.PathConstants.*;
 
 public class App {
 
     public static void main(String[] args) {
-        Path unzippedDirectory = Paths.get("dataOutput/unzipped");
-        Path outputDirectory = Paths.get("dataOutput/users");
-        Path subscriptionCancelUsersFiles = Paths.get("dataOutput/users/subscriptionCancelUserEvents");
-        Path trialCancelUsersFiles = Paths.get("dataOutput/users/trialCancelUserEvents");
-        Path subscriptionCancelUsersFile = Paths.get("dataOutput/users/subscriptionCancelUserEvents/subscription_cancel_users.json");
-        Path trialCancelUsersFile = Paths.get("dataOutput/users/trialCancelUserEvents/trial_cancel_users.json");
-
+        createDirectories();
         AmplitudeExportService exportService = new AmplitudeExportService();
         AmplitudeExtractorService extractorService = new AmplitudeExtractorService();
-
         exportService.exportData("20250902T01", "20250902T10");
 
         try {
-            extractorService.extractCancelUserEvents(unzippedDirectory, outputDirectory);
-            extractorService.extractCancelUserProperties(subscriptionCancelUsersFiles, subscriptionCancelUsersFile);
-            extractorService.extractCancelUserProperties(trialCancelUsersFiles, trialCancelUsersFile);
+            extractorService.extractCancelUserEvents(UNZIPPED_DIRECTORY, USERS_DIRECTORY);
+            extractorService.extractCancelUserProperties(SUBSCRIPTION_CANCEL_USERS_DIRECTORY, SUBSCRIPTION_CANCEL_USERS_FILE);
+            extractorService.extractCancelUserProperties(TRIAL_CANCEL_USERS_DIRECTORY, TRIAL_CANCEL_USERS_FILE);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        deleteDirectories();
     }
 }
