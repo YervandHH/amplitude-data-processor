@@ -10,6 +10,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import static ai.podcastle.configuration.PathConstants.SUBSCRIPTION_CANCEL_USERS_DIRECTORY;
+import static ai.podcastle.configuration.PathConstants.TRIAL_CANCEL_USERS_DIRECTORY;
+
 public class UserEventFilterer {
     private final ObjectMapper mapper;
 
@@ -18,10 +21,6 @@ public class UserEventFilterer {
     }
 
     public void filterUserEvents(Path outputDirectory) throws IOException {
-        Path subscriptionCancelFolder = outputDirectory.resolve("subscriptionCancelUserEvents");
-        Path trialCancelFolder = outputDirectory.resolve("trialCancelUserEvents");
-        Files.createDirectories(subscriptionCancelFolder);
-        Files.createDirectories(trialCancelFolder);
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(outputDirectory, "*.json")) {
             for (Path file : stream) {
@@ -45,10 +44,10 @@ public class UserEventFilterer {
                         });
 
                 if (isSubscriptionCancel) {
-                    Path target = subscriptionCancelFolder.resolve(file.getFileName());
+                    Path target = SUBSCRIPTION_CANCEL_USERS_DIRECTORY.resolve(file.getFileName());
                     Files.move(file, target);
                 } else if (isTrialCancel) {
-                    Path target = trialCancelFolder.resolve(file.getFileName());
+                    Path target = TRIAL_CANCEL_USERS_DIRECTORY.resolve(file.getFileName());
                     Files.move(file, target);
                 } else {
                     Files.delete(file);

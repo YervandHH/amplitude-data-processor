@@ -12,13 +12,11 @@ public class ZipExtractor {
 
     public void unzip(Path zipFile, Path targetDir) {
         try (ZipFile zf = new ZipFile(zipFile.toFile())) {
-            Files.createDirectories(targetDir);
             Enumeration<? extends ZipEntry> entries = zf.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
                 Path outPath = targetDir.resolve(entry.getName()).normalize();
                 if (entry.isDirectory()) {
-                    Files.createDirectories(outPath);
                     continue;
                 }
                 Files.createDirectories(outPath.getParent());
@@ -27,7 +25,7 @@ public class ZipExtractor {
                 }
             }
         } catch (IOException e) {
-            throw new ZipExtractionException("Failed to extract zip", e);
+            throw new ZipExtractionException("Failed to extract zip - " + zipFile, e);
         }
     }
 

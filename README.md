@@ -1,6 +1,8 @@
 # Amplitude Data Export & Extraction Tool
 
-This project provides a modular Java tool to **export data from Amplitude**, **unzip the export**, and **process events into per-user JSON files**. The code is designed with **clean OOP principles**, **single responsibility**, and is **fully testable**.
+This project provides a modular Java tool to **export data from Amplitude**, **unzip the export**, and **process events
+into per-user JSON files**. The code is designed with **clean OOP principles**, **single responsibility**, and is *
+*fully testable**.
 
 ---
 
@@ -119,7 +121,8 @@ public GzFileReader(ObjectMapper mapper)
 
 * `Map<String, List<UserEvent>> readEvents(List<Path> gzFiles)`
 
-    * Reads each `.json.gz` file, filters events by required fields, and groups them by `user_id`. Returns a map of `user_id` → list of events.
+    * Reads each `.json.gz` file, filters events by required fields, and groups them by `user_id`. Returns a map of
+      `user_id` → list of events.
 
 ---
 
@@ -187,7 +190,7 @@ public static void main(String[] args) {
 
     // Process extracted files
     extractorService.extract(Paths.get("dataOutput/unzipped"),
-                             Paths.get("dataOutput/users"));
+            Paths.get("dataOutput/users"));
 }
 ```
 
