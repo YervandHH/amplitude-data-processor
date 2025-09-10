@@ -5,7 +5,7 @@ import java.nio.file.Paths;
 
 public final class PathConstants {
 
-    public static final Path DATA_OUTPUT_DIRECTORY = Paths.get("dataOutput");
+    public static final Path DATA_OUTPUT_DIRECTORY = Paths.get("target/dataOutput");
     public static final Path EXPORT_ZIP_PATH = DATA_OUTPUT_DIRECTORY.resolve("amplitudeExport.zip");
     public static final Path UNZIPPED_DIRECTORY = DATA_OUTPUT_DIRECTORY.resolve("unzipped");
     public static final Path USERS_DIRECTORY = DATA_OUTPUT_DIRECTORY.resolve("users");

@@ -1,6 +1,5 @@
 package ai.podcastle.io;
 
-import ai.podcastle.model.EventPropertySelector;
 import ai.podcastle.model.UserEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +11,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
+
+import static ai.podcastle.model.EventAndPropertySelector.filterEventProperties;
+import static ai.podcastle.model.EventAndPropertySelector.isEventExcluded;
 
 public class GzFileReader {
 
@@ -63,7 +65,10 @@ public class GzFileReader {
                     }
 
                     String eventType = original.path("event_type").asText();
-                    Map<String, String> filteredProps = EventPropertySelector.filter(eventType, props);
+                    if (isEventExcluded(eventType)) {
+                        continue;
+                    }
+                    Map<String, String> filteredProps = filterEventProperties(eventType, props);
 
                     UserEvent event = new UserEvent(eventType, userId, userEmail, filteredProps);
 
