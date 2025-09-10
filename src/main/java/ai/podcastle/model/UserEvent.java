@@ -10,9 +10,6 @@ public class UserEvent {
     @JsonProperty("event_type")
     private String eventType;
 
-    @JsonProperty("event_id")
-    private int eventId;
-
     @JsonProperty("session_id")
     private String sessionId;
 
@@ -25,9 +22,8 @@ public class UserEvent {
     @JsonProperty("user_id")
     private String userId;
 
-    public UserEvent(String eventType, int eventId, String sessionId, String eventTime, String userEmail, String userId) {
+    public UserEvent(String eventType, String sessionId, String eventTime, String userEmail, String userId) {
         this.eventType = eventType;
-        this.eventId = eventId;
         this.sessionId = sessionId;
         this.eventTime = eventTime;
         this.userEmail = userEmail;

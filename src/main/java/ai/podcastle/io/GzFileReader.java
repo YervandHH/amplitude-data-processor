@@ -38,7 +38,6 @@ public class GzFileReader {
 
                     UserEvent event = new UserEvent(
                             original.path("event_type").asText(),
-                            original.path("event_id").asInt(-1),
                             original.path("session_id").asText(),
                             original.path("event_time").asText(),
                             original.path("user_properties").path("User Email").asText(),
