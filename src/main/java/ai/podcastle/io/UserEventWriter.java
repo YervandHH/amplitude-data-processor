@@ -22,7 +22,6 @@ public class UserEventWriter {
     }
 
     public void writeEventsPerUser(Path outputDirectory, Map<String, List<UserEvent>> userEvents) {
-
         for (Map.Entry<String, List<UserEvent>> entry : userEvents.entrySet()) {
             List<UserEvent> events = entry.getValue();
             if (events.isEmpty()) continue;
@@ -35,11 +34,15 @@ public class UserEventWriter {
 
             List<Map<String, Object>> eventsList = events.stream()
                     .map(event -> {
-                        Map<String, Object> m = new LinkedHashMap<>();
-                        m.put("event_type", event.getEventType());
-                        m.put("session_id", event.getSessionId());
-                        m.put("event_time", event.getEventTime());
-                        return m;
+                        Map<String, Object> eventMap = new LinkedHashMap<>();
+                        eventMap.put("event_type", event.getEventType());
+
+                        if (!event.getEventProperties().isEmpty()) {
+                            eventMap.put("event_properties",
+                                    Collections.singletonList(event.getEventProperties()));
+                        }
+
+                        return eventMap;
                     })
                     .collect(Collectors.toList());
 
