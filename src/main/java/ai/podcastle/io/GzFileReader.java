@@ -54,32 +54,4 @@ public class GzFileReader {
         }
         return userEvents;
     }
-
-    public List<UserEvent> readCancelUserProperties(List<Path> gzFiles) throws IOException {
-        List<UserEvent> results = new ArrayList<>();
-
-        for (Path file : gzFiles) {
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(new GZIPInputStream(Files.newInputStream(file))))) {
-
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    JsonNode original = mapper.readTree(line);
-                    String eventType = original.path("event_type").asText();
-                    if (!"trial_cancel".equalsIgnoreCase(eventType) &&
-                            !"subscription_cancel".equalsIgnoreCase(eventType)) {
-                        continue;
-                    }
-
-                    String userId = original.path("user_id").asText();
-                    String userEmail = original.path("user_properties").path("User Email").asText();
-
-                    if (userId == null || userId.isEmpty()) continue;
-
-                    results.add(new UserEvent(eventType, userEmail, userId));
-                }
-            }
-        }
-        return results;
-    }
 }
