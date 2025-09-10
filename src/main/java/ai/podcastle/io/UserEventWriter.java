@@ -11,6 +11,8 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static ai.podcastle.configuration.PathConstants.*;
+
 public class UserEventWriter {
 
     private final ObjectMapper mapper;
@@ -20,7 +22,6 @@ public class UserEventWriter {
     }
 
     public void writeEventsPerUser(Path outputDirectory, Map<String, List<UserEvent>> userEvents) {
-
         for (Map.Entry<String, List<UserEvent>> entry : userEvents.entrySet()) {
             List<UserEvent> events = entry.getValue();
             if (events.isEmpty()) continue;
@@ -33,12 +34,15 @@ public class UserEventWriter {
 
             List<Map<String, Object>> eventsList = events.stream()
                     .map(event -> {
-                        Map<String, Object> m = new LinkedHashMap<>();
-                        m.put("event_type", event.getEventType());
-                        m.put("event_id", event.getEventId());
-                        m.put("session_id", event.getSessionId());
-                        m.put("event_time", event.getEventTime());
-                        return m;
+                        Map<String, Object> eventMap = new LinkedHashMap<>();
+                        eventMap.put("event_type", event.getEventType());
+
+                        if (!event.getEventProperties().isEmpty()) {
+                            eventMap.put("event_properties",
+                                    Collections.singletonList(event.getEventProperties()));
+                        }
+
+                        return eventMap;
                     })
                     .collect(Collectors.toList());
 
@@ -53,7 +57,16 @@ public class UserEventWriter {
         }
     }
 
-    public void extractUserIdAndEmails(Path outputDirectory, Path outputFile) throws IOException {
+    public void extractUserIdsAndEmails() {
+        try {
+            extractUserIdsAndEmails(SUBSCRIPTION_CANCEL_USERS_DIRECTORY, SUBSCRIPTION_CANCEL_USERS_FILE);
+            extractUserIdsAndEmails(TRIAL_CANCEL_USERS_DIRECTORY, TRIAL_CANCEL_USERS_FILE);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void extractUserIdsAndEmails(Path outputDirectory, Path outputFile) throws IOException {
         List<Map<String, String>> results = new ArrayList<>();
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(outputDirectory, "*.json")) {

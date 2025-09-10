@@ -14,6 +14,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static ai.podcastle.configuration.PathConstants.UNZIPPED_DIRECTORY;
+import static ai.podcastle.configuration.PathConstants.USERS_DIRECTORY;
+
 public class AmplitudeExtractorService {
     private final GzFileReader reader;
     private final UserEventWriter writer;
@@ -26,20 +29,22 @@ public class AmplitudeExtractorService {
         this.filterer = new UserEventFilterer(mapper);
     }
 
-    public void extractCancelUserEvents(Path inputDirectory, Path outputDirectory) throws IOException {
+    public void extractCancelUserEvents() {
         List<Path> gzFiles;
-        try (Stream<Path> paths = Files.walk(inputDirectory)) {
+        try (Stream<Path> paths = Files.walk(UNZIPPED_DIRECTORY)) {
             gzFiles = paths.filter(p -> p.toString().endsWith(".json.gz"))
                     .collect(Collectors.toList());
+
+            Map<String, List<UserEvent>> userEvents = reader.readEvents(gzFiles);
+
+            writer.writeEventsPerUser(USERS_DIRECTORY, userEvents);
+            filterer.filterUserEvents(USERS_DIRECTORY);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-
-        Map<String, List<UserEvent>> userEvents = reader.readEvents(gzFiles);
-
-        writer.writeEventsPerUser(outputDirectory, userEvents);
-        filterer.filterUserEvents(outputDirectory);
     }
 
-    public void extractCancelUserProperties(Path outputDirectory, Path outputFile) throws IOException {
-        writer.extractUserIdAndEmails(outputDirectory, outputFile);
+    public void extractCancelUserProperties() {
+        writer.extractUserIdsAndEmails();
     }
 }

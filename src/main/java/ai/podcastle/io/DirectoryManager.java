@@ -1,4 +1,4 @@
-package ai.podcastle.configuration;
+package ai.podcastle.io;
 
 import java.io.IOException;
 import java.nio.file.Files;
