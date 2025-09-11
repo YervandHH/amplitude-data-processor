@@ -1,238 +1,201 @@
-# Amplitude Data Export & Extraction Tool
+# Amplitude Data Processor
 
-This project provides a modular Java tool to **export data from Amplitude**, **unzip the export**, and **process events
-into per-user JSON files**. The code is designed with **clean OOP principles**, **single responsibility**, and is *
-*fully testable**.
+## 📖 Overview
 
----
+The **Amplitude Data Processor** is a Java-based application for retrieving, extracting, processing, and filtering user event data exported from [Amplitude](https://amplitude.com). It is designed to:
 
-## Project Structure
+* Download Amplitude exports via their APIs.
+* Extract compressed `.zip` and `.gz` archives.
+* Parse JSON-formatted Amplitude event data.
+* Filter events and user properties based on configurable selectors.
+* Save processed data back to disk in structured JSON format.
+* Provide utility services for configuration management, file handling, and encryption.
 
-### 1. `BaseAPIHelper`
-
-**Purpose:**
-Base class providing HTTP request utilities and response validation for API clients.
-
-**Key Features:**
-
-* `getRequestSpecification()` – returns a `RequestSpecification` with base URL and authorization header.
-* `assertResponseStatus(Response response, int expectedStatus)` – asserts the HTTP response code.
+This project is especially useful for teams who want to automate the retrieval and transformation of Amplitude analytics data into a format more suitable for downstream analysis or ingestion into other systems.
 
 ---
 
-### 2. `AmplitudeAPIClient` extends `BaseAPIHelper`
+## ⚙️ Setup & Usage
 
-**Purpose:**
-Handles HTTP requests to the Amplitude Export API.
+### 1. Prerequisites
 
-**Constructor:**
+* Java 17 or later
+* Maven 3.x
+* Amplitude API key (set as environment variable)
 
-```
-public AmplitudeAPIClient(String apiKey)
-```
+### 2. Configuration
 
-* `apiKey` – Authorization key for the Amplitude API.
+Configurations are managed via the `Configuration` class. Key aspects include:
 
-**Key Methods:**
+* API keys (loaded from environment variables, optionally encrypted).
+* Input/output directories.
+* Custom filtering JSONs.
 
-* `Response fetchExport(String startDate, String endDate)`
-
-    * Makes an HTTP GET request to Amplitude for the given date range.
-    * Returns the response.
-    * Throws `AmplitudeExportException` if the request fails.
+Set environment variables before running:
 
 ---
 
-### 3. `FileSaver`
+## 📂 Project Structure
 
-**Purpose:**
-Saves an `InputStream` to a file on disk.
-
-**Key Methods:**
-
-* `void save(InputStream input, Path outputFile)`
-
-    * Writes the contents of the input stream to `outputFile`, creating parent directories if necessary.
-    * Throws `FileSaveException` on error.
+```
+amplitude-data-processor/
+ ├── src/main/java/ai/podcastle/
+ │   ├── App.java                   # Entry point
+ │   ├── configuration/             # Config & secrets
+ │   ├── io/                        # File handling & processing
+ │   ├── model/                     # Data models
+ │   ├── api/                       # API clients
+ │   └── service/                   # Business logic
+```
 
 ---
 
-### 4. `ZipExtractor`
+## 🧩 Classes & Methods
 
-**Purpose:**
-Unzips a `.zip` file to a target directory.
+### `App.java`
 
-**Key Methods:**
+* **Purpose**: The application entry point. Orchestrates the workflow by calling services.
+* **Main Flow**:
 
-* `void unzip(Path zipFile, Path targetDir)`
-
-    * Extracts all entries in `zipFile` to `targetDir`. Creates directories as needed.
-    * Throws `ZipExtractionException` on error.
-
----
-
-### 5. `AmplitudeExportService`
-
-**Purpose:**
-Orchestrates the workflow of exporting data from Amplitude, saving the ZIP, and unzipping it.
-
-**Constructor:**
-
-```
-public AmplitudeExportService(AmplitudeAPIClient apiClient, FileSaver fileSaver, ZipExtractor zipExtractor)
-```
-
-**Key Methods:**
-
-* `void exportData(String startDate, String endDate)`
-  Performs the full workflow:
-
-    1. Fetch export from Amplitude via `AmplitudeAPIClient`.
-    2. Save the response ZIP using `FileSaver`.
-    3. Extract ZIP contents with `ZipExtractor`.
+    1. Loads configuration.
+    2. Uses `AmplitudeExtractorService` to fetch/export data.
+    3. Extracts and processes files.
+    4. Saves results.
 
 ---
 
-### 6. `UserEvent`
+### Configuration Layer
 
-**Purpose:**
-POJO representing a filtered Amplitude event for a user.
+#### `Configuration.java`
 
-**Fields:**
+* Loads and manages environment-based configurations.
+* Provides access to:
 
-* `String eventType` – Event type.
-* `int eventId` – Event ID.
-* `String eventTime` – Timestamp of the event.
+    * API keys
+    * Directory paths (input/output/temp)
+    * Custom filters
 
----
+#### `CryptoUtil.java`
 
-### 7. `GzFileReader`
+* **Encrypt(String data, String secret)** → Returns encrypted string.
+* **Decrypt(String data, String secret)** → Returns decrypted string.
+* Uses AES encryption.
+* Recommended to store the secret in environment variables, not hardcoded.
 
-**Purpose:**
-Reads `.json.gz` files and converts JSON events into `UserEvent`s, grouped by `user_id`.
+#### `PathConstants.java`
 
-**Constructor:**
-
-```
-public GzFileReader(ObjectMapper mapper)
-```
-
-**Key Methods:**
-
-* `Map<String, List<UserEvent>> readEvents(List<Path> gzFiles)`
-
-    * Reads each `.json.gz` file, filters events by required fields, and groups them by `user_id`. Returns a map of
-      `user_id` → list of events.
+* Centralizes filesystem path constants for input, output, and temp directories.
 
 ---
 
-### 8. `UserEventWriter`
+### File & IO Layer
 
-**Purpose:**
-Writes grouped `UserEvent`s into per-user JSON files.
+#### `DirectoryManager.java`
 
-**Constructor:**
+* Ensures directories exist (creates if missing).
+* Provides cleanup utilities.
 
-```
-public UserEventWriter(ObjectMapper mapper)
-```
+#### `FileSaver.java`
 
-**Key Methods:**
+* Saves processed JSON to disk.
+* Handles overwriting or versioning of existing files.
 
-* `void writeEvents(Path outputDir, Map<String, List<UserEvent>> userEvents)`
+#### `ZipExtractor.java`
 
-    * Writes each user's events to a separate JSON file in `outputDir`. Creates directories as needed.
+* Extracts `.zip` archives into directories.
+* Used after API export download.
 
----
+#### `GzFileReader.java`
 
-### 9. `AmplitudeExtractorService`
+* Reads `.gz` files containing JSON arrays of events.
+* Returns parsed `UserEvent` objects using Jackson.
 
-**Purpose:**
-Orchestrates the workflow of reading `.json.gz` files and generating per-user JSON.
+#### `UserEventWriter.java`
 
-**Constructor:**
+* Writes filtered user events back to `.json` format.
 
-```
-public AmplitudeExtractorService(ObjectMapper mapper)
-```
+#### `UserEventFilterer.java`
 
-**Key Methods:**
-
-* `void extract(Path inputDir, Path outputDir)`
-
-    1. Finds all `.json.gz` files in `inputDir`.
-    2. Reads events using `GzFileReader`.
-    3. Writes per-user JSON files using `UserEventWriter`.
+* Filters events based on `EventAndPropertySelector`.
+* Example: keep only subscription or cancel events.
 
 ---
 
-### 10. `Main`
+### Models
 
-**Purpose:**
-Entry point for the application. Performs full workflow: export → unzip → extract.
+#### `UserEvent.java`
 
-**Example Usage:**
+* POJO representing a single Amplitude user event.
+* Contains fields like `eventType`, `userId`, `timestamp`, etc.
 
-```java
-public static void main(String[] args) {
-    String apiKey = "...";
-    AmplitudeExportService exportService = new AmplitudeExportService(
-            new AmplitudeAPIClient(apiKey),
-            new FileSaver(),
-            new ZipExtractor()
-    );
+#### `EventAndPropertySelector.java`
 
-    ObjectMapper mapper = new ObjectMapper();
-    AmplitudeExtractorService extractorService = new AmplitudeExtractorService(mapper);
+* Defines rules for selecting/filtering events and properties.
+* Example JSON config:
 
-    // Export and unzip
-    exportService.exportData("20250825T00", "20250827T00");
-
-    // Process extracted files
-    extractorService.extract(Paths.get("dataOutput/unzipped"),
-            Paths.get("dataOutput/users"));
+```json
+{
+  "events": ["subscription_start", "subscription_cancel"],
+  "properties": ["plan", "region"]
 }
 ```
 
 ---
 
-### Workflow Diagram
+### API Layer
 
-```text
-+---------------------+     +----------------+       +-------------------+
-|  AmplitudeAPIClient | --> |   FileSaver    | -->   |   ZipExtractor    |
-+---------------------+     +----------------+       +-------------------+
-           |                         |                         |
-           v                         v                         v
-   Fetch export ZIP          Save ZIP to disk          Extract ZIP files
+#### `AmplitudeAPIClient.java`
 
-                           +--------------------------+
-                           | AmplitudeExtractorService|
-                           +--------------------------+
-                                        |
-                                        v
-                            +------------------------+
-                            |     GzFileReader       |
-                            +------------------------+
-                                        |
-                                        v
-                           Group events by user_id
-                                        |
-                                        v
-                            +------------------------+
-                            |   UserEventWriter      |
-                            +------------------------+
-                                        |
-                                        v
-                             Write per-user JSON files
-```
+* Handles communication with Amplitude APIs.
+* **downloadExport(String apiKey, String dateRange)** → Downloads zipped export files.
+
+#### `BaseAPIHelper.java`
+
+* Provides low-level HTTP helpers (headers, authentication, retries).
 
 ---
 
-### Key Design Highlights
+### Services
 
-* **Single Responsibility Principle (SRP):** Each class has one clear responsibility.
-* **OOP & Testable:** Services and readers/writers are decoupled for easy unit testing.
-* **Dependency Injection:** `ObjectMapper` and services are injected for flexibility.
-* **Logger Usage:** Replaces `System.out.println` for production-grade logging.
-* **Configurable Paths & API Keys:** Can be passed as parameters, no hardcoded secrets in methods.
+#### `AmplitudeExtractorService.java`
+
+* Orchestrates downloading, extracting, and preparing Amplitude data.
+* Uses `AmplitudeAPIClient` + `ZipExtractor`.
+
+#### `AmplitudeExportService.java`
+
+* Focused on parsing and exporting events into filtered datasets.
+* Uses `GzFileReader`, `UserEventFilterer`, `UserEventWriter`.
+
+---
+
+## 🔐 Secrets & Security
+
+* API keys should be stored in environment variables.
+* If sensitive data is saved locally, use `CryptoUtil` to encrypt it.
+* Never commit secrets into version control.
+
+---
+
+## 🚀 Extending the Project
+
+* Add new filters by extending `UserEventFilterer`.
+* Support new output formats by extending `UserEventWriter`.
+* Plug in new data sources by creating new API clients similar to `AmplitudeAPIClient`.
+
+---
+
+## ✅ Example Workflow
+
+1. Run the app.
+2. It downloads Amplitude export for given date range.
+3. Extracts `.zip` and `.gz` files.
+4. Reads JSON events into `UserEvent` objects.
+5. Filter events (e.g., only cancellations).
+6. Saves results as `filtered_events.json`.
+
+---
+
+## 📜 License
+
+MIT License (adapt if you have another).
