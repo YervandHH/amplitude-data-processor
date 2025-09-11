@@ -40,26 +40,26 @@ public class GzFileReader {
                     String userEmail = original.path("user_properties").path("User Email").asText();
 
                     Map<String, String> props = new LinkedHashMap<>();
-                    Iterator<Map.Entry<String, JsonNode>> fields = original.fields();
-                    while (fields.hasNext()) {
-                        Map.Entry<String, JsonNode> field = fields.next();
+
+                    for (Map.Entry<String, JsonNode> field : original.properties()) {
                         String key = field.getKey();
+                        JsonNode value = field.getValue();
+
                         if ("user_id".equals(key) || "event_type".equals(key) ||
                                 "user_properties".equals(key) || "event_properties".equals(key)) {
                             continue;
                         }
-                        if (!field.getValue().isNull() && !field.getValue().asText().isEmpty()) {
-                            props.put(key, field.getValue().asText());
+                        if (!value.isNull() && !value.asText().isEmpty()) {
+                            props.put(key, value.asText());
                         }
                     }
 
                     JsonNode nestedProps = original.path("event_properties");
                     if (!nestedProps.isMissingNode() && nestedProps.isObject()) {
-                        Iterator<Map.Entry<String, JsonNode>> nestedFields = nestedProps.fields();
-                        while (nestedFields.hasNext()) {
-                            Map.Entry<String, JsonNode> field = nestedFields.next();
-                            if (!field.getValue().isNull() && !field.getValue().asText().isEmpty()) {
-                                props.put(field.getKey(), field.getValue().asText());
+                        for (Map.Entry<String, JsonNode> field : nestedProps.properties()) {
+                            JsonNode value = field.getValue();
+                            if (!value.isNull() && !value.asText().isEmpty()) {
+                                props.put(field.getKey(), value.asText());
                             }
                         }
                     }
@@ -68,10 +68,10 @@ public class GzFileReader {
                     if (isEventExcluded(eventType)) {
                         continue;
                     }
+
                     Map<String, String> filteredProps = filterEventProperties(eventType, props);
 
                     UserEvent event = new UserEvent(eventType, userId, userEmail, filteredProps);
-
                     userEvents.computeIfAbsent(userId, s -> new ArrayList<>()).add(event);
                 }
 
@@ -82,4 +82,5 @@ public class GzFileReader {
 
         return userEvents;
     }
+
 }
