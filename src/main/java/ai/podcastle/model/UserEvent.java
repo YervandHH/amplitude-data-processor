@@ -12,11 +12,11 @@ public class UserEvent {
     @JsonProperty("event_type")
     private String eventType;
 
-    @JsonProperty("user_mail")
-    private String userEmail;
-
     @JsonProperty("user_id")
     private String userId;
+
+    @JsonProperty("user_mail")
+    private String userEmail;
 
     @JsonProperty("event_properties")
     private Map<String, String> eventProperties;

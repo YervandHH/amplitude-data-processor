@@ -23,6 +23,9 @@ public class EventAndPropertySelector {
         ALLOWED_FIELDS.put("recording_session_open", Set.of("camera_permission", "microphone_permission", "type"));
         ALLOWED_FIELDS.put("recording_session_action", Set.of("action", "participant_type", "type"));
         ALLOWED_FIELDS.put("recording_session_end", Set.of("participant_type", "touchpoint", "type"));
+        //Cancellation
+        ALLOWED_FIELDS.put("subscription_cancel", Set.of("plan_type", "plan_name", "reason"));
+        ALLOWED_FIELDS.put("trial_cancel", Set.of("plan_type", "plan_name", "reason"));
     }
 
     public static boolean isEventExcluded(String eventType) {
