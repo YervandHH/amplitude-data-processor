@@ -190,8 +190,8 @@ amplitude-data-processor/
 1. Run the app.
 2. It downloads Amplitude export for given date range.
 3. Extracts `.zip` and `.gz` files.
-4. Reads JSON events into `UserEvent` objects.
-5. Filter events (e.g., only cancellations).
+4. Reads JSON events from `.gz` files into `UserEvent` objects.
+5. Filter events (e.g. only cancellations).
 6. Saves results as `filtered_events.json`.
 
 ---
